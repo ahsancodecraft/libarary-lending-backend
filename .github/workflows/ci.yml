@@ -19,6 +19,7 @@ jobs:
           POSTGRES_DB: library_lending
         ports:
           - 5432:5432
+          - 5433:5432
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -41,11 +42,11 @@ jobs:
 
       - name: Run Alembic migrations
         env:
-          DATABASE_URL: postgresql+psycopg://postgres:admin123@localhost:5433/library_lending
+          DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5433/library_lending
         run: alembic upgrade head
 
       - name: Run pytest suite (22+ tests)
         env:
-          DATABASE_URL: postgresql+psycopg://postgres:admin123@localhost:5433/library_lending
+          DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5433/library_lending
           JWT_SECRET_KEY: ci-test-secret-key
         run: pytest -v
