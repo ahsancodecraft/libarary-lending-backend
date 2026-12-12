@@ -179,18 +179,24 @@ def _current_user_from_jwt_claims(claims: dict[str, Any], db: Session) -> Curren
     email = str(claims.get("email") or f"user{user_id}@library.local")
     return CurrentUser(id=user_id, email=email, role=role)
 
-
 def get_current_user(
     authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ) -> CurrentUser:
-    if not authorization or not authorization.startswith("Bearer "):
+    if not authorization:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Authentication required",
         )
 
-    token = authorization.removeprefix("Bearer ").strip()
+    scheme, _, raw_token = authorization.strip().partition(" ")
+    if scheme.lower() != "bearer" or not raw_token.strip():
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required",
+        )
+
+    token = raw_token.strip()
     if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

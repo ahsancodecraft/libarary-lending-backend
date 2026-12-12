@@ -11,7 +11,6 @@ from app.schemas.book import CategoryCreateRequest, CategoryResponse
 
 router = APIRouter(prefix="/categories", tags=["Categories"])
 
-
 @router.post(
     "",
     response_model=CategoryResponse,
@@ -19,10 +18,10 @@ router = APIRouter(prefix="/categories", tags=["Categories"])
 )
 def create_category(
     payload: CategoryCreateRequest,
-    current_user: CurrentUser = Depends(get_current_user),
+    _: CurrentUser = Depends(require_admin),
     store: InMemoryCatalogStore = Depends(get_store),
 ) -> dict[str, object]:
-    require_admin(current_user)
+    
 
     for category in store.categories.values():
         if str(category["name"]).lower() == payload.name.lower():
