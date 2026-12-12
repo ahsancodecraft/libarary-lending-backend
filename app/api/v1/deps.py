@@ -1,7 +1,8 @@
 from dataclasses import dataclass
 from typing import Any
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.security import decode_access_token
@@ -9,6 +10,8 @@ from app.db.models import User
 from app.db.session import get_db
 from app.services.book_service import BookService
 from app.services.loan_service import LoanService
+
+bearer_scheme = HTTPBearer(auto_error=False)
 
 
 @dataclass
@@ -179,24 +182,24 @@ def _current_user_from_jwt_claims(claims: dict[str, Any], db: Session) -> Curren
     email = str(claims.get("email") or f"user{user_id}@library.local")
     return CurrentUser(id=user_id, email=email, role=role)
 
+
 def get_current_user(
-    authorization: str | None = Header(default=None),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> CurrentUser:
-    if not authorization:
+    if credentials is None or not credentials.credentials:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Authentication required",
         )
 
-    scheme, _, raw_token = authorization.strip().partition(" ")
-    if scheme.lower() != "bearer" or not raw_token.strip():
+    if credentials.scheme.lower() != "bearer":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Authentication required",
+            detail="Invalid authentication scheme",
         )
 
-    token = raw_token.strip()
+    token = credentials.credentials.strip()
     if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
