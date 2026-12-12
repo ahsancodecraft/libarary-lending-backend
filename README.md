@@ -29,6 +29,12 @@
 
 ---
 
+## Cloud Deployment
+
+- **Live Base URL:** `https://libarary-lending-api.onrender.com`
+- **Health Endpoint:** `GET https://libarary-lending-api.onrender.com/health`
+- **OpenAPI Docs:** `https://libarary-lending-api.onrender.com/docs`
+
 ## 1. Project Overview & Domain Explanation
 
 **Library Book Lending Backend API** is a transactional RESTful backend service built with **FastAPI**, **SQLAlchemy**, **PostgreSQL 16**, **Pydantic v2**, and **Alembic**. It manages library catalog administration, member authentication, role-based access control (**RBAC** with `ADMIN` and `MEMBER` roles), atomic book borrowing, due-date/overdue tracking, idempotent book returns, and safe inventory adjustments.

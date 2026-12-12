@@ -6,7 +6,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8000"
+      "value": "https://libarary-lending-api.onrender.com"
     },
     {
       "key": "adminToken",
